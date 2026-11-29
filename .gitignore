@@ -4,3 +4,4 @@ published/
 
 .fake
 gcloud_key.json
+wwwroot/apikey

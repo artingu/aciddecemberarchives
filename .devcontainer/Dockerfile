@@ -1,5 +1,5 @@
-# Use .NET 8.0 SDK on Ubuntu Noble as base
-FROM mcr.microsoft.com/dotnet/sdk:8.0-noble-amd64
+# Use .NET 8.0 SDK on Debian Bookworm as base
+FROM mcr.microsoft.com/dotnet/sdk:8.0
 
 # Set non-interactive mode for apt
 ENV DEBIAN_FRONTEND=noninteractive
