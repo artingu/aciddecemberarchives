@@ -1,6 +1,12 @@
 {
   "name": "Acid December",
-  "image": "bookworm",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "..",
+    "args": {
+      "VARIANT": "6.0"
+    }
+  },
   "customizations": {
     "vscode": {
       "extensions": [

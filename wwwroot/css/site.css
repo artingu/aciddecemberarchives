@@ -151,19 +151,9 @@ body::before {
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><path fill='none' stroke='%2300FF00' stroke-width='2' d='M20,12 A8,8 0 0,1 28,20 A8,8 0 0,1 20,28 A8,8 0 0,1 12,20 A8,8 0 0,1 20,12 M20,12 A8,8 0 0,0 25.3,4.7 L14.7,4.7 A8,8 0 0,0 20,12 M28,20 A8,8 0 0,0 35.3,25.3 L35.3,14.7 A8,8 0 0,0 28,20 M12,20 A8,8 0 0,0 4.7,14.7 L4.7,25.3 A8,8 0 0,0 12,20 M17,20 A3,3 0 0,1 20,23 A3,3 0 0,1 23,20 A3,3 0 0,1 20,17 A3,3 0 0,1 17,20z'/></svg>"),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><path d='M20 38 C 10 30, 5 20, 10 12 C 15 4, 20 8, 20 15 C 20 8, 25 4, 30 12 C 35 20, 30 30, 20 38 Z' fill='none' stroke='%2300FF00' stroke-width='2'/></svg>");
    */
-/* just stripes pattern */
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><line x1='0' y1='0' x2='40' y2='40' stroke='%2300FF00' stroke-width='4'/><line x1='0' y1='20' x2='20' y2='40' stroke='%2300FF00' stroke-width='4'/><line x1='20' y1='0' x2='40' y2='20' stroke='%2300FF00' stroke-width='4'/></svg>");
+/
 
-  background-repeat: space, space, space;
-  background-position: 25% 25%, 50% 50%, 75% 75%;
-  background-position: 25% 25%;
-  /* Creates even spacing between patterns */
-  background-size: 120px 120px;
-  /* Doubled the size from 80px to create more spacing */
-  mix-blend-mode: overlay;
-  opacity: 0.5;
-  z-index: 0;
-  animation: animate2 150s ease-in-out infinite, alternate-shapes 300s linear infinite;
+
 }
 
 /* @keyframes alternate-shapes {
