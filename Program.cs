@@ -1,15 +1,30 @@
 using Google.Cloud.Firestore;
+using Fido2NetLib;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 
 
 var builder = WebApplication.CreateBuilder(args);
+var passkeyRpId = builder.Configuration["Passkeys:ServerDomain"];
+var passkeyOrigins = builder.Configuration.GetSection("Passkeys:Origins").Get<string[]>();
+if (string.IsNullOrWhiteSpace(passkeyRpId) || passkeyOrigins is not { Length: > 0 })
+{
+    throw new InvalidOperationException(
+        "Configure Passkeys:ServerDomain and Passkeys:Origins for the site's HTTPS origin.");
+}
 
 // Add services to the container.
 builder.Services.AddMemoryCache();
+builder.Services.AddDistributedMemoryCache();
 builder.Services.AddRazorPages();
 builder.Services.AddSingleton(FirestoreDb.Create("seismic-ground-286510"));
+builder.Services.AddFido2(options =>
+{
+    options.RPID = passkeyRpId;
+    options.RPName = "Acid December Archives";
+    options.Origins = new HashSet<string>(passkeyOrigins, StringComparer.Ordinal);
+});
 // Add after FirestoreDb registration
 builder.Services.AddSingleton<TrackService>();
 
@@ -66,7 +81,8 @@ if (!app.Environment.IsDevelopment())
  */
 // Conditionally apply session AND authentication only for certain paths
 app.UseWhen(context =>
-    context.Request.Path.StartsWithSegments("/FileUpload", StringComparison.OrdinalIgnoreCase)
+    context.Request.Path.StartsWithSegments("/Login", StringComparison.OrdinalIgnoreCase)
+    || context.Request.Path.StartsWithSegments("/FileUpload", StringComparison.OrdinalIgnoreCase)
     || context.Request.Path.StartsWithSegments("/Submit", StringComparison.OrdinalIgnoreCase)
     || context.Request.Path.StartsWithSegments("/EditSongs", StringComparison.OrdinalIgnoreCase),
     subApp =>

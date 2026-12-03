@@ -18,3 +18,30 @@ Credits
 -._.-._.-
 
 devsound, reset, artingu, hmic
+
+Admin passkey login
+-._.-._.-
+
+Login uses WebAuthn passkeys only. The existing acidlogins/{username} Firestore
+document must exist for the admin account. To enroll or replace its passkey,
+an administrator with Firestore access sets the document's boolean "reset"
+field to true. The admin then opens /login, enters the document ID as the
+username, and completes the browser's passkey prompt. A successful enrollment
+stores the credential on that document, removes its legacy "passwordHash" field,
+and sets "reset" to false.
+
+Setting "reset" to true authorizes whoever can complete registration for that
+username to replace its passkey. Only set it after verifying the admin's
+identity through a trusted channel, and unset it if enrollment should be
+cancelled.
+
+The WebAuthn relying-party ID and allowed origins default to the canonical
+production site and can be overridden with:
+
+- Passkeys__ServerDomain: site hostname without scheme or port, e.g.
+  admin.example.com
+- Passkeys__Origins__0: exact HTTPS origin, e.g. https://admin.example.com
+
+Development settings include localhost origins. Production must use HTTPS. If
+the app is hosted on another domain, set the values above in the application
+environment.

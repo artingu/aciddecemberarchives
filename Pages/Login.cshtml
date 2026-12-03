@@ -4,40 +4,22 @@
     ViewData["Title"] = "Login";
 }
 
-
-
-<div class="container"><h2>Login</h2>
-    <div class="text center container">
-        <div class="col-12">
-            <p>
-                @ViewData["hashedPassword"]    
-                @if (ViewData["ErrorMessage"] != null)
-                {
-             <h2 class="text-danger">
-            <div class="alert alert-error">
-                            @ViewData["ErrorMessage"]
-            </div>
-    </h2>
-                }
-                <div class="form-group">
-                    <form method="post" asp-antiforgery="true">
-                        @Html.AntiForgeryToken()
-                        <div>
-                            <label asp-for="UserName"></label>
-                            <input asp-for="UserName" />
-                        </div>
-                        <div>
-                            <label asp-for="Password"></label>
-                            <input asp-for="Password" type="password" />
-                        </div>
-                        <button type="submit">Log in</button>
-                    </form>
-
-                    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
-                    {
-                            <div class="text-danger">@Model.ErrorMessage</div>
-                    }
-</p>
-                </div>
-
+<div class="container">
+    <h2>Admin login</h2>
+    <form id="passkey-login"
+          data-options-url="@Url.Page("/Login", "Options")"
+          data-register-url="@Url.Page("/Login", "Register")"
+          data-authenticate-url="@Url.Page("/Login", "Authenticate")">
+        @Html.AntiForgeryToken()
+        <div class="form-group">
+            <label asp-for="UserName">Username</label>
+            <input asp-for="UserName" class="form-control" autocomplete="username" required />
         </div>
+        <button type="submit" class="btn btn-primary">Continue with passkey</button>
+        <div id="passkey-message" class="mt-3" role="status" aria-live="polite"></div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/passkey-login.js" asp-append-version="true"></script>
+}
