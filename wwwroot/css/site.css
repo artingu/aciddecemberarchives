@@ -70,6 +70,19 @@ h1 {
   font-size: 6vw;
 }
 
+/*  an image class that slowly rotates the hue in a psychedelic manner  */
+
+.psychedelic-image {
+  animation: hue-rotate 20s linear infinite;
+  transition: filter 0.5s ease-in-out;
+}
+
+@keyframes hue-rotate {
+    from { filter: hue-rotate(0deg); }
+    to   { filter: hue-rotate(360deg); }
+}
+
+
 #control {
     padding: 1vw;
     background-color: rgba(114, 114, 114, 0.89);
@@ -156,7 +169,7 @@ body::before {
 
 }
 
-/* @keyframes alternate-shapes {
+/* @keyframes alternate-shapes { 
   0%, 100% {
     background-image: 
       url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><g transform='rotate(45 20 20)'><circle cx='20' cy='20' r='18' fill='none' stroke='%2300FF00' stroke-width='2'/><circle cx='13' cy='15' r='2' fill='%2300FF00'/><circle cx='27' cy='15' r='2' fill='%2300FF00'/><path d='M12 25 Q20 32 28 25' fill='none' stroke='%2300FF00' stroke-width='2'/></g></svg>"),
