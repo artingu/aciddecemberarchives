@@ -11,15 +11,13 @@ using System.Threading.Tasks;
 using Newtonsoft.Json;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography.X509Certificates;
-using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 
 [Authorize]
 public class FileUploadModel : PageModel
 {
     [BindProperty]
-    [Required]
-    public new IFormFile File { get; set; } = null!;
+    public new IFormFile? File { get; set; }
     private readonly ILogger<FileUploadModel> _logger;
 
 
@@ -66,39 +64,53 @@ public class FileUploadModel : PageModel
     // Handler for the file upload form
     public async Task<IActionResult> OnPostUploadFileAsync()
     {
-        if (!TryValidateModel(this, nameof(File)))
+        var file = File;
+        if (file is null || file.Length == 0)
         {
+            ModelState.AddModelError(nameof(File), "Choose a non-empty file to upload.");
             return Page();
-            //show error message
-
-
         }
 
-        // Upload the file to Google Cloud Storage
         string bucketName = "acid-december2012";
+        string objectName = $"2024/{file.FileName}";
 
-        string objectName = $"2024/{File.FileName}";
-
-try {
-        using (var stream = File.OpenReadStream())
+        try
         {
+            using var stream = file.OpenReadStream();
             var storage = await StorageClient.CreateAsync();
             await storage.UploadObjectAsync(bucketName, objectName, null, stream);
         }
-     } catch (Exception ex) {
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "Failed to upload file {FileName} ({FileLength} bytes) to bucket {BucketName}. Request {RequestId}",
+                file.FileName,
+                file.Length,
+                bucketName,
+                HttpContext.TraceIdentifier);
 
-        // log the error
-        _logger.LogError(ex, "Error uploading file");
+            ViewData["UploadError"] = "The file could not be uploaded. Please try again.";
+            return Page();
+        }
 
-        ViewData["UploadError"] = "Error uploading file: " + ex.Message;
-
-     }
-        // After processing, reload the bucket objects
-        await LoadBucketObjectsAsync();
-        // Store the uploaded file info in TempData
-       /*  TempData["UploadedFileName"] = objectName;
- */
         ViewData["UploadSuccess"] = "File uploaded successfully!";
+
+        try
+        {
+            await LoadBucketObjectsAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "File {FileName} was uploaded, but the bucket listing could not be refreshed. Request {RequestId}",
+                file.FileName,
+                HttpContext.TraceIdentifier);
+
+            ViewData["UploadError"] = "The file was uploaded, but the file list could not be refreshed.";
+        }
+
         return Page();
     }
 

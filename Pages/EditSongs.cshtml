@@ -19,21 +19,6 @@
         <div class="alert alert-danger">@ViewData["EncodeError"]</div>
     }
 
-    <h3>Encode a file to MP3</h3>
-    <form method="post" asp-page-handler="EncodeMp3" class="mb-4">
-        <div class="form-group">
-            <label asp-for="EncodeSource">File in the 2026 bucket</label>
-            <select asp-for="EncodeSource" class="form-control">
-                <option value="">Select a file</option>
-                @foreach (var obj in Model.BucketObjects)
-                {
-                    <option value="@obj.Name">@obj.Name</option>
-                }
-            </select>
-        </div>
-        <button type="submit" class="btn btn-primary mt-2">Encode to MP3 (192 kbps)</button>
-    </form>
-
     <div asp-validation-summary="All" class="text-danger"></div>
 
     @if (!string.IsNullOrEmpty(Model.Song.DocumentId))
@@ -81,36 +66,92 @@
                 </select>
             </div>
             <button type="submit" class="btn btn-primary mt-3">Save Changes</button>
-            <a class="btn btn-secondary mt-3" asp-page="/EditSongs">Cancel</a>
+            <a class="btn btn-secondary mt-3" asp-page="/EditSongs" asp-route-year="@Model.Year">Cancel</a>
+            <input asp-for="Year" type="hidden" />
         </form>
     }
 
-    <h3 class="mt-4">Songs</h3>
+    <h3 class="mt-4">Files</h3>
+    <form method="get" asp-page="/EditSongs" class="form-inline mb-3">
+        <label asp-for="Year" class="mr-2">Year</label>
+        <select asp-for="Year" class="form-control" onchange="this.form.submit()">
+            @foreach (var year in Model.AvailableYears)
+            {
+                <option value="@year">@year</option>
+            }
+        </select>
+    </form>
     <table class="table">
         <thead>
             <tr>
-                <th>Actions</th>
-                <th>Id</th>
+                <th>File</th>
+                <th>Song</th>
                 <th>Publish date</th>
-                <th>Title</th>
-                <th>Artist</th>
-                <th>Image</th>
-                <th>Artist link</th>
-                <th>Tune</th>
+                <th>Actions</th>
             </tr>
         </thead>
         <tbody>
-            @foreach (var song in Model.Songs)
+            @{
+                var fileRows = Model.BucketObjects
+                    .Select(file => new
+                    {
+                        File = file,
+                        Songs = Model.Songs.Where(song =>
+                            string.Equals(song.Tune, file.Name, StringComparison.OrdinalIgnoreCase) ||
+                            string.Equals(song.Tune, $"{Model.Year}/{file.Name}", StringComparison.OrdinalIgnoreCase))
+                            .ToList()
+                    })
+                    .ToList();
+                var matchedSongIds = fileRows.SelectMany(row => row.Songs)
+                    .Select(song => song.DocumentId)
+                    .ToHashSet(StringComparer.Ordinal);
+            }
+            @if (fileRows.Count == 0 &&
+                !Model.Songs.Any(song => song.PublishDateValue.Year == Model.Year))
             {
                 <tr>
-                    <td><a class="btn btn-primary btn-sm" asp-page="/EditSongs" asp-route-docId="@song.DocumentId">Edit</a></td>
-                    <td>@song.Id</td>
+                    <td colspan="4">No files or songs found for @Model.Year.</td>
+                </tr>
+            }
+            @foreach (var row in fileRows)
+            {
+                <tr>
+                    <td>@row.File.Name</td>
+                    <td>
+                        @foreach (var song in row.Songs)
+                        {
+                            <div>@song.Title - @song.Artist</div>
+                        }
+                    </td>
+                    <td>
+                        @foreach (var song in row.Songs)
+                        {
+                            <div>@song.PublishDate</div>
+                        }
+                    </td>
+                    <td>
+                        <form method="post" asp-page-handler="EncodeMp3" class="mb-1">
+                            <input type="hidden" name="sourceName" value="@row.File.Name" />
+                            <input type="hidden" name="Year" value="@Model.Year" />
+                            <button type="submit" class="btn btn-primary btn-sm">Encode to MP3 (192 kbps)</button>
+                        </form>
+                        @foreach (var song in row.Songs)
+                        {
+                            <a class="btn btn-secondary btn-sm" asp-page="/EditSongs" asp-route-docId="@song.DocumentId" asp-route-year="@Model.Year">Edit @song.Title</a>
+                        }
+                    </td>
+                </tr>
+            }
+            @foreach (var song in Model.Songs.Where(song =>
+                song.PublishDateValue.Year == Model.Year && !matchedSongIds.Contains(song.DocumentId)))
+            {
+                <tr>
+                    <td></td>
+                    <td>@song.Title - @song.Artist</td>
                     <td>@song.PublishDate</td>
-                    <td>@song.Title</td>
-                    <td>@song.Artist</td>
-                    <td>@song.ImageLink</td>
-                    <td>@song.ArtistLink</td>
-                    <td>@song.Tune</td>
+                    <td>
+                        <a class="btn btn-secondary btn-sm" asp-page="/EditSongs" asp-route-docId="@song.DocumentId" asp-route-year="@Model.Year">Edit @song.Title</a>
+                    </td>
                 </tr>
             }
         </tbody>

@@ -18,29 +18,6 @@
             @ViewData["UploadError"]
         </div>
     }
-
-
-    <h3>Files in 2024 Bucket</h3>
-    <p>
-      
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Filename</th>
-                    <th>Size</th>
-
-                </tr>
-            </thead>
-            <tbody>
-                    @foreach (var obj in Model.BucketObjects)
-                    {
-                    <tr>
-                        <td>@obj.Name</td>
-                        <td>@obj.Size</td>
-                    </tr>
-                    }
-            </tbody>
-        </table>
        
             </p>
              <h3>Upload File</h3>

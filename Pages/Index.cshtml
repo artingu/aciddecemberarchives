@@ -54,10 +54,10 @@
             @foreach (var song in Model?.Songs)
             {
 
-                <div class="song">
+                <div class="song-entry">
                     <a href="/@Model.Year/@song.Id">
-                        <h2>@song.Id</h2>
-                        <p>
+                        
+                        <p><h2>@song.Id</h2>
                             @if (song.ImageLink != null)
                             {
                                 <img class="float-start  border-dark img-thumbnail psychedelic-image"

@@ -24,8 +24,11 @@ public class EditSongsModel : PageModel
     [ValidateNever]
     public EditSongInput Song { get; set; } = new();
 
-    [BindProperty]
-    public string EncodeSource { get; set; } = string.Empty;
+    [BindProperty(SupportsGet = true)]
+    public int Year { get; set; } = DateTime.UtcNow.Year;
+
+    public IEnumerable<int> AvailableYears =>
+        Enumerable.Range(2011, DateTime.UtcNow.Year - 2010).Reverse();
 
     public List<SongRow> Songs { get; private set; } = new();
 
@@ -33,6 +36,7 @@ public class EditSongsModel : PageModel
 
     public async Task OnGetAsync(string? docId)
     {
+        NormalizeYear();
         await LoadSongsAsync();
         await LoadBucketObjectsAsync();
 
@@ -62,6 +66,7 @@ public class EditSongsModel : PageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
+        NormalizeYear();
         if (string.IsNullOrWhiteSpace(Song.DocumentId))
         {
             ModelState.AddModelError(string.Empty, "Missing document id for update.");
@@ -86,20 +91,30 @@ public class EditSongsModel : PageModel
 
         await _db.Collection("aciddecember").Document(Song.DocumentId).UpdateAsync(updates);
         TempData["SaveSuccess"] = "Song updated successfully!";
-        return RedirectToPage("/EditSongs", new { docId = Song.DocumentId });
+        return RedirectToPage("/EditSongs", new { docId = Song.DocumentId, year = Year });
     }
 
-    public async Task<IActionResult> OnPostEncodeMp3Async()
+    public async Task<IActionResult> OnPostEncodeMp3Async(string? sourceName)
     {
-        await LoadBucketObjectsAsync();
-        if (!BucketObjects.Any(file => file.Name == EncodeSource))
+        if (!IsValidYear(Year))
         {
-            ViewData["EncodeError"] = "Select a file from the 2026 bucket.";
+            ModelState.AddModelError(nameof(Year), "Select a valid year.");
+            Year = DateTime.UtcNow.Year;
+            await LoadSongsAsync();
+            await LoadBucketObjectsAsync();
+            return Page();
+        }
+
+        await LoadBucketObjectsAsync();
+        if (string.IsNullOrWhiteSpace(sourceName) ||
+            !BucketObjects.Any(file => file.Name == sourceName))
+        {
+            ViewData["EncodeError"] = $"Select a file from the {Year} folder.";
             await LoadSongsAsync();
             return Page();
         }
 
-        var outputName = Path.ChangeExtension(EncodeSource, null) + "-encoded.mp3";
+        var outputName = Path.ChangeExtension(sourceName, null) + "-encoded.mp3";
         if (BucketObjects.Any(file => file.Name == outputName))
         {
             ViewData["EncodeError"] = $"The encoded file already exists: {outputName}";
@@ -109,7 +124,7 @@ public class EditSongsModel : PageModel
 
         try
         {
-            await EncodeAndUploadAsync(EncodeSource, outputName);
+            await EncodeAndUploadAsync(Year, sourceName, outputName);
         }
         catch (Mp3EncodingException ex)
         {
@@ -118,8 +133,8 @@ public class EditSongsModel : PageModel
             return Page();
         }
 
-        TempData["EncodeSuccess"] = $"Encoded file saved to the 2026 bucket as {outputName}.";
-        return RedirectToPage("/EditSongs");
+        TempData["EncodeSuccess"] = $"Encoded file saved to the {Year} folder as {outputName}.";
+        return RedirectToPage("/EditSongs", new { year = Year });
     }
 
     private async Task LoadSongsAsync()
@@ -150,21 +165,21 @@ public class EditSongsModel : PageModel
     {
         var storage = await StorageClient.CreateAsync();
         const string bucketName = "acid-december2012";
-        const string prefix = "2026/";
+        var prefix = $"{Year}/";
         var objects = storage.ListObjectsAsync(bucketName, prefix);
 
         BucketObjects = new List<Google.Apis.Storage.v1.Data.Object>();
         await foreach (var storageObject in objects)
         {
-            storageObject.Name = storageObject.Name.Replace(prefix, "");
+            storageObject.Name = storageObject.Name[prefix.Length..];
             BucketObjects.Add(storageObject);
         }
     }
 
-    private async Task EncodeAndUploadAsync(string sourceName, string outputName)
+    private async Task EncodeAndUploadAsync(int year, string sourceName, string outputName)
     {
         const string bucketName = "acid-december2012";
-        const string prefix = "2026/";
+        var prefix = $"{year}/";
         var storage = await StorageClient.CreateAsync();
         var workingDirectory = Path.Combine(Path.GetTempPath(), $"acid-mp3-{Guid.NewGuid():N}");
         Directory.CreateDirectory(workingDirectory);
@@ -234,6 +249,16 @@ public class EditSongsModel : PageModel
     {
         public Mp3EncodingException(string message) : base(message) { }
         public Mp3EncodingException(string message, Exception innerException) : base(message, innerException) { }
+    }
+
+    private bool IsValidYear(int year) => AvailableYears.Contains(year);
+
+    private void NormalizeYear()
+    {
+        if (!IsValidYear(Year))
+        {
+            Year = DateTime.UtcNow.Year;
+        }
     }
 }
 
