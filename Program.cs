@@ -67,7 +67,8 @@ if (!app.Environment.IsDevelopment())
 // Conditionally apply session AND authentication only for certain paths
 app.UseWhen(context =>
     context.Request.Path.StartsWithSegments("/FileUpload", StringComparison.OrdinalIgnoreCase)
-    || context.Request.Path.StartsWithSegments("/Submit", StringComparison.OrdinalIgnoreCase),
+    || context.Request.Path.StartsWithSegments("/Submit", StringComparison.OrdinalIgnoreCase)
+    || context.Request.Path.StartsWithSegments("/EditSongs", StringComparison.OrdinalIgnoreCase),
     subApp =>
     {
         // Enable session

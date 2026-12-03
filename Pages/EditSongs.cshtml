@@ -1,0 +1,122 @@
+@page
+@model EditSongsModel
+@{
+    ViewData["Title"] = "Edit Songs";
+}
+<div class="container">
+    <h2>Edit Songs</h2>
+
+    @if (TempData["SaveSuccess"] != null)
+    {
+        <div class="alert alert-success">@TempData["SaveSuccess"]</div>
+    }
+    @if (TempData["EncodeSuccess"] != null)
+    {
+        <div class="alert alert-success">@TempData["EncodeSuccess"]</div>
+    }
+    @if (ViewData["EncodeError"] != null)
+    {
+        <div class="alert alert-danger">@ViewData["EncodeError"]</div>
+    }
+
+    <h3>Encode a file to MP3</h3>
+    <form method="post" asp-page-handler="EncodeMp3" class="mb-4">
+        <div class="form-group">
+            <label asp-for="EncodeSource">File in the 2026 bucket</label>
+            <select asp-for="EncodeSource" class="form-control">
+                <option value="">Select a file</option>
+                @foreach (var obj in Model.BucketObjects)
+                {
+                    <option value="@obj.Name">@obj.Name</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary mt-2">Encode to MP3 (192 kbps)</button>
+    </form>
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    @if (!string.IsNullOrEmpty(Model.Song.DocumentId))
+    {
+        <h3>Edit @Model.Song.Title</h3>
+        <form method="post">
+            <input asp-for="Song.DocumentId" type="hidden" />
+            <div class="form-group">
+                <label asp-for="Song.PublishDate">Publish date</label>
+                <input asp-for="Song.PublishDate" asp-format="{0:yyyy-MM-dd}" type="date" class="form-control" />
+                <span asp-validation-for="Song.PublishDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Song.Title">Title</label>
+                <input asp-for="Song.Title" class="form-control" />
+                <span asp-validation-for="Song.Title" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Song.Artist">Artist</label>
+                <input asp-for="Song.Artist" class="form-control" />
+                <span asp-validation-for="Song.Artist" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Song.ImageLink">Image</label>
+                <select asp-for="Song.ImageLink" class="form-control">
+                    <option value="">Select an image</option>
+                    @foreach (var obj in Model.BucketObjects)
+                    {
+                        <option value="@obj.Name">@obj.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group">
+                <label asp-for="Song.ArtistLink">Artist link</label>
+                <input asp-for="Song.ArtistLink" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label asp-for="Song.Tune">Tune</label>
+                <select asp-for="Song.Tune" class="form-control">
+                    <option value="">Select a tune</option>
+                    @foreach (var obj in Model.BucketObjects)
+                    {
+                        <option value="@obj.Name">@obj.Name</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary mt-3">Save Changes</button>
+            <a class="btn btn-secondary mt-3" asp-page="/EditSongs">Cancel</a>
+        </form>
+    }
+
+    <h3 class="mt-4">Songs</h3>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Actions</th>
+                <th>Id</th>
+                <th>Publish date</th>
+                <th>Title</th>
+                <th>Artist</th>
+                <th>Image</th>
+                <th>Artist link</th>
+                <th>Tune</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var song in Model.Songs)
+            {
+                <tr>
+                    <td><a class="btn btn-primary btn-sm" asp-page="/EditSongs" asp-route-docId="@song.DocumentId">Edit</a></td>
+                    <td>@song.Id</td>
+                    <td>@song.PublishDate</td>
+                    <td>@song.Title</td>
+                    <td>@song.Artist</td>
+                    <td>@song.ImageLink</td>
+                    <td>@song.ArtistLink</td>
+                    <td>@song.Tune</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+    }
+</div>
